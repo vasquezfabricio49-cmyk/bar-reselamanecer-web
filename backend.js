@@ -13,7 +13,7 @@
   if(!r.ok)throw Error(data?.error_code||(errors[data?.code]?data.code:null)||data?.error||data?.message||'SERVICE_UNAVAILABLE');return data;
  }
  B.api=api;
- B.ready=fetch('connection.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('SERVICE_UNAVAILABLE');return r.json()}).then(c=>{
+ B.ready=fetch('connection.json',{cache:'no-store',...(editor?{signal:AbortSignal.timeout(15000)}:{})}).then(r=>{if(!r.ok)throw Error('SERVICE_UNAVAILABLE');return r.json()}).then(c=>{
   if(c.enabled!==true)return;
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(c.supabaseUrl)||typeof c.publishableKey!=='string'||!c.publishableKey)throw Error('CONFIGURATION_REQUIRED');
   if(c.publishableKey.startsWith('sb_secret_'))throw Error('CONFIGURATION_REQUIRED');
@@ -96,7 +96,7 @@
  B.book=async data=>api('/functions/v1/book',data);
  B.manage=async data=>api('/functions/v1/manage',data);
  B.ready.then(()=>{if(B.enabled&&!editor)setInterval(async()=>{if(document.hidden)return;try{const before=JSON.stringify(B.site);await B.loadSite(true);if(JSON.stringify(B.site)!==before)dispatchEvent(new Event('amanecer:site-change'))}catch{}},30000)}).catch(()=>{});
- if(editor)B.ready.then(async()=>{if(!B.enabled)return;await login();await B.refreshBookings();
+ if(editor)B.ready.then(async()=>{if(!B.enabled)throw Error('CONFIGURATION_REQUIRED');document.querySelector('#admin-boot-message')?.replaceChildren(document.createTextNode('Accede con tu correo y contraseña.'));await login();await B.refreshBookings();document.body.classList.remove('admin-loading');document.querySelector('.admin-boot')?.remove();
   document.querySelector('.local-demo-notice').hidden=true;
   document.querySelector('.sidebar>p').textContent='Administración privada · Datos compartidos';
   document.querySelector('#bookings .section-heading p').textContent='Reservas compartidas. Al cancelar se libera la mesa y se preparan los avisos por correo.';
@@ -111,5 +111,5 @@
   operationControls().catch(()=>{document.querySelector('#save-state').textContent='No se han podido cargar las reglas de reservas.'});
   const mediaNote=document.querySelector('.media-manager .hint');if(mediaNote)mediaNote.textContent='Guarda para publicar fotos, vídeos y textos para todos los visitantes.';
   setInterval(()=>{if(!document.hidden)B.refreshBookings().catch(()=>{document.querySelector('#save-state').textContent='No se han podido actualizar las reservas.'})},15000);
- }).catch(e=>{document.querySelector('#save-state').textContent=friendly(e);document.querySelectorAll('main button').forEach(b=>b.disabled=true)});
+ }).catch(e=>{const boot=document.querySelector('#admin-boot-message');if(boot)boot.textContent='No se ha podido conectar con el panel. Recarga la página o prueba en Chrome o Safari. Tus datos y tu contraseña no han cambiado.';document.querySelector('#save-state').textContent=friendly(e);document.querySelectorAll('main button').forEach(b=>b.disabled=true)});
 })();
