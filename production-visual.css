@@ -1,0 +1,5 @@
+
+/* Production polish: compact desktop hero and comfortable touch targets. */
+@media(min-width:761px){.architecture-hero{padding-block:40px}.architecture-scene{max-height:calc(100svh - 175px);width:auto;max-width:100%}.architecture-hero .hero-topline{margin-bottom:28px}.architecture-address{margin-top:32px}}
+@media(max-width:760px){input,select,textarea{font-size:16px}.mobile-quick{padding-bottom:env(safe-area-inset-bottom)}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.architecture-motion{min-height:44px}.architecture-actions a{min-height:44px}.architecture-scene{max-height:none;aspect-ratio:704/1248}}
+@media(max-width:360px){.architecture-hero h1{font-size:52px}.architecture-actions{gap:8px}.architecture-actions .button{padding:15px 18px}}
