@@ -15,7 +15,7 @@
   submit.firstChild.textContent='Reservar mesa ';submit.disabled=true;
   const box=document.createElement('div');submit.before(box);
   const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
-  script.onload=()=>{try{widget=window.turnstile.render(box,{sitekey:B.config.turnstileSiteKey,action:'reservation',callback:t=>{token=t;submit.disabled=false;result.textContent=''},'expired-callback':()=>{token='';submit.disabled=true},'error-callback':()=>{token='';submit.disabled=true;result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'}})}catch{token='';submit.disabled=true;result.textContent='No se pudo iniciar la comprobación de seguridad. Recarga la página.'}};
+  script.onload=()=>{try{widget=window.turnstile.render(box,{sitekey:B.config.turnstileSiteKey,action:'reservation',callback:t=>{token=t;submit.disabled=false},'expired-callback':()=>{token='';submit.disabled=true},'error-callback':()=>{token='';submit.disabled=true;result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'}})}catch{token='';submit.disabled=true;result.textContent='No se pudo iniciar la comprobación de seguridad. Recarga la página.'}};
   script.onerror=()=>{result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'};document.head.append(script);
  }).catch(()=>{submit.disabled=true;result.textContent='No se ha podido comprobar el servicio de reservas. Contacta por teléfono.'});
  form.addEventListener('submit',async e=>{
