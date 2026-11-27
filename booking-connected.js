@@ -1,8 +1,8 @@
 /* Production flow is enabled only by an explicitly configured connection. */
-(()=>{'use strict';const B=window.AmanecerBackend,form=document.querySelector('#booking');if(!B||!form)return;
+(()=>{'use strict';const B=window.AmanecerBackend,form=document.querySelector('#booking');if(!form)return;if(!B){const result=document.querySelector('#result');if(result)result.textContent='No se ha podido cargar el servicio de reservas. Recarga la página.';return;}
  let token='',widget,key='',lastPayload='';
  const result=document.querySelector('#result'),submit=form.querySelector('[type=submit]');
- B.policyReady.then(()=>{if(!B.enabled)return;
+ B.policyReady.then(()=>{if(!B.enabled)throw Error('CONFIGURATION_REQUIRED');
   form.querySelector('.fine').textContent='Reserva tu mesa. Recibirás la confirmación y un enlace para gestionarla por correo.';
   document.querySelector('#booking-mode').textContent='Antelación mínima: '+B.policy.minimumNoticeMinutes+' minutos. Duración de mesa: '+B.policy.mealDurationMinutes+' minutos. Grupos de 2 a 20 personas.';
   if(!B.policy.enabled){submit.disabled=true;result.textContent='Las reservas online aún no están activadas. Contacta por teléfono.';return}
@@ -15,7 +15,7 @@
   submit.firstChild.textContent='Reservar mesa ';submit.disabled=true;
   const box=document.createElement('div');submit.before(box);
   const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
-  script.onload=()=>{widget=window.turnstile.render(box,{sitekey:B.config.turnstileSiteKey,action:'reservation',callback:t=>{token=t;submit.disabled=false},'expired-callback':()=>{token='';submit.disabled=true},'error-callback':()=>{token='';submit.disabled=true;result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'}})};
+  script.onload=()=>{try{widget=window.turnstile.render(box,{sitekey:B.config.turnstileSiteKey,action:'reservation',callback:t=>{token=t;submit.disabled=false;result.textContent=''},'expired-callback':()=>{token='';submit.disabled=true},'error-callback':()=>{token='';submit.disabled=true;result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'}})}catch{token='';submit.disabled=true;result.textContent='No se pudo iniciar la comprobación de seguridad. Recarga la página.'}};
   script.onerror=()=>{result.textContent='No se pudo cargar la comprobación de seguridad. Recarga la página.'};document.head.append(script);
  }).catch(()=>{submit.disabled=true;result.textContent='No se ha podido comprobar el servicio de reservas. Contacta por teléfono.'});
  form.addEventListener('submit',async e=>{
